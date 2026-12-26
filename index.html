@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OoZ ENGINEERING · Liquid Glass Command</title>
+  <!-- Favicon: untuk deployment GitHub Pages / Netlify, letakkan file "logo OoZ.webp" satu folder dengan index.html -->
+  <link rel="icon" type="image/webp" href="logo OoZ.webp" />
+  <link rel="apple-touch-icon" href="logo OoZ.webp" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Rajdhani & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            scada: {
+              bg: '#060913',
+              navy: '#0f131b',
+              panel: '#141923',
+              card: '#181f2c',
+              border: '#252f42',
+              crimson: '#ff4757',
+              gold: '#e2b969',
+              emerald: '#10b981',
+              cyan: '#38bdf8',
+            }
+          },
+          boxShadow: {
+            'crimson-glow': '0 0 24px -5px rgba(255, 71, 87, 0.45)',
+            'gold-glow': '0 0 28px -6px rgba(226, 185, 105, 0.4)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #060913;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(ellipse 65% 55% at 12% 8%, rgba(226, 185, 105, 0.24), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 88% 16%, rgba(56, 189, 248, 0.22), transparent 60%),
+        radial-gradient(ellipse 55% 55% at 75% 88%, rgba(16, 185, 129, 0.18), transparent 62%),
+        radial-gradient(ellipse 50% 45% at 24% 85%, rgba(244, 63, 94, 0.14), transparent 60%);
+      background-size: 140% 140%;
+      background-attachment: fixed;
+      animation: liquidAurora 18s ease-in-out infinite alternate;
+      overflow-x: hidden;
+    }
+
+    @keyframes liquidAurora {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 60% 40%; }
+      100% { background-position: 100% 100%; }
+    }
+
+    /* Liquid Glass Bento Cards */
+    .scada-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(15, 23, 42, 0.42) 100%);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+        0 18px 42px -18px rgba(0, 0, 0, 0.72);
+      transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .scada-card:hover {
+      border-color: rgba(255, 255, 255, 0.36);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(226, 185, 105, 0.08) 55%, rgba(15, 23, 42, 0.46) 100%);
+      transform: translateY(-4px) scale(1.008);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+        0 24px 52px -18px rgba(0, 0, 0, 0.82),
+        0 0 30px -10px rgba(226, 185, 105, 0.32);
+    }
+
+    /* Pointer Specular Highlight on Liquid Glass Cards */
+    .glass-spotlight {
+      position: relative;
+    }
+    .glass-spotlight::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.18),
+        rgba(226, 185, 105, 0.08) 38%,
+        transparent 70%
+      );
+      transition: opacity 0.25s ease;
+      z-index: 1;
+    }
+    .glass-spotlight:hover::before {
+      opacity: 1;
+    }
+
+    @keyframes cardStaggerIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-stagger {
+      animation: cardStaggerIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    /* Splash Screen Orbit Animations */
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes orbitSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes logoReveal {
+      0% { opacity: 0; transform: scale(0.84) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes scadaPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+
+    .animate-orbit { animation: orbitSpin 16s linear infinite; }
+    .animate-orbit-rev { animation: orbitSpinReverse 11s linear infinite; }
+    .animate-logo-reveal { animation: logoReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-scada-pulse { animation: scadaPulse 2s ease-in-out infinite; }
+
+    /* Squircle Logo Frame & Gold Glow */
+    .ooz-squircle {
+      border-radius: 22%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(15, 32, 53, 0.78));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 30px -10px rgba(0, 0, 0, 0.85), 0 0 22px -6px rgba(245, 183, 0, 0.38);
+      overflow: hidden;
+    }
+
+    @keyframes goldLogoGlow {
+      0%, 100% {
+        box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.9), 0 0 24px -4px rgba(245, 183, 0, 0.45);
+        border-color: rgba(230, 200, 135, 0.85);
+      }
+      50% {
+        box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.95), 0 0 38px 2px rgba(245, 183, 0, 0.65);
+        border-color: rgba(245, 183, 0, 1);
+      }
+    }
+
+    .ooz-logo-glow {
+      animation: goldLogoGlow 2.8s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #06090f; }
+    ::-webkit-scrollbar-thumb { background: #1f2b47; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f5b700; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-scada-gold selection:text-black">
+
+  <!-- =========================================================
+       1. ANIMATED SPLASH SCREEN
+  ========================================================== -->
+  <div id="splash-screen" class="fixed inset-0 z-[100] bg-[#06090f] flex flex-col items-center justify-center p-6 transition-opacity duration-700">
+    <div class="pointer-events-none absolute w-[420px] h-[420px] rounded-full bg-scada-gold/10 blur-[110px]"></div>
+    <div class="pointer-events-none absolute w-[320px] h-[320px] rounded-full bg-scada-crimson/10 blur-[90px] translate-x-16 translate-y-12"></div>
+
+    <div class="relative w-44 h-44 flex items-center justify-center mb-8 animate-logo-reveal">
+      <div class="absolute inset-0 rounded-full border border-scada-gold/30 border-dashed animate-orbit"></div>
+      <div class="absolute inset-3 rounded-full border border-scada-crimson/40 border-t-transparent border-b-transparent animate-orbit-rev"></div>
+      <div class="relative w-[112px] h-[112px] ooz-squircle ooz-logo-glow flex items-center justify-center">
+        <img src="logo OoZ.webp" alt="OoZ ENGINEERING" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+        <svg class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="OoZ ENGINEERING Logo">
+          <defs>
+            <linearGradient id="oozGoldSplash" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f3dfae" />
+              <stop offset="50%" stop-color="#d4b06a" />
+              <stop offset="100%" stop-color="#f5b700" />
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="26" fill="#0f2035" />
+          <path d="M46 53V34L61 24L75 34V54" stroke="url(#oozGoldSplash)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <line x1="60.5" y1="24" x2="60.5" y2="57" stroke="url(#oozGoldSplash)" stroke-width="3" stroke-linecap="round" />
+          <circle cx="40" cy="70" r="16" stroke="url(#oozGoldSplash)" stroke-width="5.5" />
+          <circle cx="60.5" cy="68" r="8.5" fill="#0f2035" stroke="url(#oozGoldSplash)" stroke-width="4.5" />
+          <path d="M71 54H95L72 86H96" stroke="url(#oozGoldSplash)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="text-center relative z-10 mb-7">
+      <p class="font-mono text-[11px] uppercase tracking-[0.35em] text-scada-gold mb-2">Building Management & Engineering</p>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">
+        OoZ <span class="text-scada-gold">ENGINEERING</span>
+      </h1>
+      <p class="text-xs sm:text-sm font-mono text-slate-400 mt-1">&bull; 3 Modul Operasional Aktif</p>
+    </div>
+
+    <div class="w-full max-w-sm relative z-10 space-y-2.5">
+      <div class="h-1.5 w-full rounded-full bg-scada-panel border border-scada-border overflow-hidden">
+        <div id="splash-progress-bar" class="h-full w-0 bg-gradient-to-r from-scada-crimson via-scada-gold to-emerald-400 transition-all duration-150 ease-out"></div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] font-mono">
+        <span id="splash-status-text" class="text-scada-gold tracking-wider">INITIALIZING SCADA CORE...</span>
+        <span id="splash-percent" class="text-white font-bold">0%</span>
+      </div>
+    </div>
+
+    <button onclick="dismissSplash()" class="mt-8 relative z-10 text-[11px] font-mono text-slate-500 hover:text-white uppercase tracking-widest transition">
+      Lewati Intro &rarr;
+    </button>
+  </div>
+
+  <!-- =========================================================
+       2. STICKY GLASS NAVBAR
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-white/[0.05] backdrop-blur-2xl saturate-150 border-b border-white/15 shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)]">
+    <div class="h-[2px] w-full bg-gradient-to-r from-cyan-300/60 via-scada-gold to-emerald-300/60"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex items-center justify-between gap-4">
+        <a href="#beranda" class="flex items-center gap-3 shrink-0 group">
+          <div class="relative w-[40px] h-[40px] ooz-squircle flex items-center justify-center group-hover:border-scada-gold transition shrink-0">
+            <img src="logo OoZ.webp" alt="OoZ ENGINEERING" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <svg class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="OoZ ENGINEERING Logo">
+              <rect width="120" height="120" rx="26" fill="#0f2035" />
+              <path d="M46 53V34L61 24L75 34V54" stroke="#e6c887" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="40" cy="70" r="16" stroke="#e6c887" stroke-width="5.5" />
+              <circle cx="60.5" cy="68" r="8.5" fill="#0f2035" stroke="#e6c887" stroke-width="4.5" />
+              <path d="M71 54H95L72 86H96" stroke="#e6c887" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#06090f] animate-scada-pulse"></span>
+          </div>
+          <div class="leading-tight">
+            <div class="font-display font-bold text-base sm:text-lg tracking-wide text-white">
+              OoZ <span class="text-scada-gold">ENGINEERING</span>
+            </div>
+            <div class="text-[10px] font-mono text-slate-400 tracking-wider uppercase">OoZ App Portal</div>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
+          <a href="#beranda" class="hover:text-scada-gold transition">Beranda</a>
+          <a href="#aplikasi" class="hover:text-scada-gold transition">3 Aplikasi Utama</a>
+          <a href="#jadwal" class="hover:text-scada-gold transition">Jadwal Rutin</a>
+          <a href="#pengembangan" class="hover:text-scada-gold transition">Aplikasi Dalam Pengembangan</a>
+        </nav>
+
+        <div class="flex items-center gap-2 text-[11px] font-mono">
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-scada-panel border border-scada-border text-white">
+            <i class="fa-regular fa-clock text-scada-gold"></i>
+            <span id="live-clock">--:--:-- WIB</span>
+          </div>
+          <button onclick="replaySplash()" class="px-2.5 py-1.5 rounded-lg bg-scada-panel hover:bg-[#1f293d] border border-scada-border text-scada-gold transition flex items-center gap-1.5" title="Putar Ulang Intro">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span class="hidden sm:inline">Intro</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- =========================================================
+         3. HERO SECTION
+    ========================================================== -->
+    <section id="beranda" class="relative overflow-hidden py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="scada-card rounded-3xl p-7 sm:p-10 relative overflow-hidden">
+          <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-scada-gold/15 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
+
+          <div class="relative z-10 space-y-5">
+            <div class="inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-black/35 border border-white/10 text-[11px] font-mono text-scada-gold uppercase tracking-wider">
+              <div class="w-6 h-6 ooz-squircle flex items-center justify-center shrink-0">
+                <img src="logo OoZ.webp" alt="OoZ ENGINEERING" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+                <svg class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect width="120" height="120" rx="26" fill="#0f2035" />
+                  <circle cx="40" cy="70" r="16" stroke="#e6c887" stroke-width="6" />
+                  <path d="M71 54H95L72 86H96" stroke="#e6c887" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-scada-pulse"></span>
+              Liquid Glass Command &bull; 3 Tautan Terhubung
+            </div>
+
+            <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.06] tracking-tight">
+              Akses Cepat <span class="text-transparent bg-clip-text bg-gradient-to-r from-scada-gold via-amber-200 to-emerald-400">Aplikasi Operasional</span> OoZ
+            </h2>
+
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              Portal terpadu <strong class="text-white">OoZ ENGINEERING</strong> untuk <strong class="text-scada-gold">Logsheet PDTR dan AMR</strong>, <strong class="text-scada-gold">Digital Checklist Apar</strong>, dan <strong class="text-scada-gold">Checklist Harian Gedung</strong>.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="#aplikasi" class="px-6 py-3 rounded-xl bg-gradient-to-r from-scada-gold to-amber-300 hover:brightness-110 text-black text-sm font-bold flex items-center gap-2 shadow-gold-glow transition">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Buka 3 Aplikasi</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. 3 TAUTAN APLIKASI UTAMA
+    ========================================================== -->
+    <section id="aplikasi" class="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-scada-gold">Quick Launch Hub</p>
+          <h3 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">3 Aplikasi Utama</h3>
+        </div>
+        <p class="hidden text-[11px] font-mono text-slate-400">
+          Shortcut: <span class="text-scada-gold">1</span> &bull; <span class="text-scada-gold">2</span> &bull; <span class="text-scada-gold">3</span> Preview &bull; <span class="text-slate-300">Esc</span> Tutup
+        </p>
+      </div>
+
+      <div id="apps-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- =========================================================
+         5. JADWAL OPERASIONAL RUTIN
+    ========================================================== -->
+    <section id="jadwal" class="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="scada-card rounded-3xl p-6 sm:p-8 border border-scada-gold/30">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.25em] text-scada-gold">SOP Operasional</p>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Jadwal Rutin & Inspeksi</h3>
+          </div>
+          <span id="today-schedule-pill" class="self-start md:self-auto px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-scada-gold/15 border border-scada-gold/40 text-scada-gold">
+            <i class="fa-solid fa-calendar-day mr-1.5"></i>Jadwal Rutin: Rabu & Sabtu
+          </span>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-black/35 border border-scada-gold/35 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-gold text-black font-mono text-[10px] font-bold">HARIAN</span>
+              <i class="fa-solid fa-bolt text-scada-gold"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Logsheet PDTR & AMR</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pencatatan beban trafo, tegangan, arus, kapasitor bank, dan meteran AMR.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-scada-crimson/35 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-crimson text-white font-mono text-[10px] font-bold">BERKALA</span>
+              <i class="fa-solid fa-fire-extinguisher text-scada-crimson"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Digital Checklist APAR</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pemeriksaan tekanan tabung, segel, selang, dan masa berlaku APAR di seluruh area.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-emerald-500/35 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-black font-mono text-[10px] font-bold">SETIAP HARI</span>
+              <i class="fa-solid fa-clipboard-check text-emerald-400"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Checklist Harian Gedung</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Inspeksi rutin Gedung Arsip Ditjen AHU & fasilitas pendukung harian.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5B. APLIKASI DALAM PENGEMBANGAN
+    ========================================================== -->
+    <section id="pengembangan" class="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="scada-card rounded-3xl p-6 sm:p-8 border border-cyan-400/25">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.25em] text-cyan-300">Roadmap &amp; R&amp;D</p>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Aplikasi Dalam Pengembangan</h3>
+          </div>
+          <span class="self-start md:self-auto px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-cyan-400/10 border border-cyan-400/35 text-cyan-300">
+            <i class="fa-solid fa-flask mr-1.5"></i>8 Modul Pipeline
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-gold/15 text-scada-gold font-mono text-[10px] font-bold">R&amp;D</span>
+              <i class="fa-solid fa-bolt text-scada-gold"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Logsheet PLN &amp; Genset</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Monitoring suplai PLN 1.380 kVA, pemanasan Genset Rabu &amp; Sabtu, serta level BBM.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-crimson/15 text-scada-crimson font-mono text-[10px] font-bold">PROTOTYPE</span>
+              <i class="fa-solid fa-fire-extinguisher text-scada-crimson"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Fire Pump &amp; Hydrant</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pencatatan tekanan jockey, electric, dan diesel fire pump beserta jadwal uji rutin.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 font-mono text-[10px] font-bold">DRAFT</span>
+              <i class="fa-solid fa-snowflake text-cyan-300"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">HVAC &amp; Chiller Log</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Suhu supply/return, tekanan kompresor, dan status AHU per zona lantai gedung.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">PLANNED</span>
+              <i class="fa-solid fa-droplet text-emerald-400"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">STP &amp; Water Treatment</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pemantauan debit air bersih, pompa transfer, roof tank, dan kualitas effluent.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 font-mono text-[10px] font-bold">DRAFT</span>
+              <i class="fa-solid fa-arrows-rotate text-cyan-300"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Handover Shift Digital</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Serah terima tugas antar shift Pagi, Sore, dan Malam beserta catatan temuan lapangan.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-gold/15 text-scada-gold font-mono text-[10px] font-bold">PROTOTYPE</span>
+              <i class="fa-solid fa-wrench text-scada-gold"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Work Order &amp; Ticketing</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pelacakan perbaikan fasilitas, prioritas kerusakan, dan status penyelesaian teknisi.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">PLANNED</span>
+              <i class="fa-solid fa-boxes-stacked text-emerald-400"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Sparepart &amp; Inventory</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Stok material elektrikal, mekanikal, filter, dan ambang batas reorder otomatis.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">PLANNED</span>
+              <i class="fa-solid fa-mobile-screen text-emerald-400"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">PWA Offline Sync</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Antrean draft lokal saat sinyal drop dan sinkronisasi otomatis ke Firebase.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       6. FOOTER RINGKAS
+  ========================================================== -->
+  <footer class="mt-8 border-t border-white/15 bg-white/[0.03] backdrop-blur-2xl py-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 ooz-squircle flex items-center justify-center shrink-0">
+          <img src="logo OoZ.webp" alt="OoZ ENGINEERING" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <svg class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="120" height="120" rx="26" fill="#0f2035" />
+            <circle cx="40" cy="70" r="16" stroke="#e6c887" stroke-width="6" />
+            <path d="M71 54H95L72 86H96" stroke="#e6c887" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span>&copy; 2026 OoZ ENGINEERING</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="network-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-scada-pulse"></span>
+          <span id="network-text">ONLINE</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODALS (PREVIEW IFRAME, EDIT URL, BACKUP JSON)
+  ========================================================== -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-6xl h-[92vh] bg-scada-panel border border-scada-border rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-scada-border bg-[#090f1d] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="preview-icon" class="w-8 h-8 rounded-lg bg-scada-gold/20 text-scada-gold flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <h3 id="preview-title" class="text-sm font-bold text-white truncate"></h3>
+            <p id="preview-url-text" class="text-[11px] font-mono text-slate-400 truncate"></p>
+          </div>
+        </div>
+
+        <!-- Tab switcher antar 3 aplikasi -->
+        <div id="preview-app-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="preview-mode-btn" onclick="togglePreviewSourceMode()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-scada-gold text-xs font-mono font-semibold flex items-center gap-1.5 transition" title="Beralih antara Simulasi Lokal dan Live URL">
+            <i class="fa-solid fa-microchip"></i>
+            <span id="preview-mode-label">Simulasi Lokal</span>
+          </button>
+          <a id="preview-external-link" href="#" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-lg bg-scada-gold text-black text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-up-right-from-square"></i> <span class="hidden sm:inline">Tab Baru</span>
+          </a>
+          <button onclick="closeModal('preview-modal')" class="w-8 h-8 rounded-lg bg-scada-card border border-scada-border text-slate-300 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 bg-[#060913] relative overflow-hidden">
+        <!-- Live iframe -->
+        <iframe id="preview-iframe" class="hidden w-full h-full border-0 relative z-10 bg-white" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe>
+        <!-- Built-in interactive preview simulator -->
+        <div id="preview-simulator" class="w-full h-full overflow-y-auto p-4 sm:p-6 space-y-5"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-form-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-scada-panel border border-scada-border rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-scada-border bg-[#090f1d] flex items-center justify-between">
+        <h3 id="app-form-title" class="text-base font-bold text-white">Edit Tautan Aplikasi</h3>
+        <button onclick="closeModal('app-form-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="app-form" class="p-5 space-y-4">
+        <input type="hidden" id="form-app-id" />
+        <div>
+          <label class="block text-xs font-mono uppercase text-slate-300 mb-1">Nama Aplikasi *</label>
+          <input id="form-app-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#06090f] border border-scada-border text-sm text-white focus:outline-none focus:border-scada-gold" />
+        </div>
+        <div>
+          <label class="block text-xs font-mono uppercase text-slate-300 mb-1">URL Live *</label>
+          <input id="form-app-url" type="url" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#06090f] border border-scada-border text-sm font-mono text-scada-gold focus:outline-none focus:border-scada-gold" />
+        </div>
+        <div>
+          <label class="block text-xs font-mono uppercase text-slate-300 mb-1">Deskripsi *</label>
+          <textarea id="form-app-desc" rows="3" required class="w-full px-3.5 py-2 rounded-xl bg-[#06090f] border border-scada-border text-sm text-white focus:outline-none focus:border-scada-gold"></textarea>
+        </div>
+        <div class="pt-3 border-t border-scada-border flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('app-form-modal')" class="px-4 py-2 rounded-xl bg-scada-card border border-scada-border text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-scada-gold text-black text-xs font-bold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="json-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-scada-panel border border-scada-border rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-scada-border bg-[#090f1d] flex items-center justify-between">
+        <h3 class="text-base font-bold text-white"><i class="fa-solid fa-code text-scada-gold mr-2"></i>Backup / Import JSON</h3>
+        <button onclick="closeModal('json-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="exportConfigJSON()" class="p-3 rounded-xl bg-scada-gold/15 border border-scada-gold/40 text-scada-gold font-bold flex flex-col items-center gap-1.5">
+            <i class="fa-solid fa-download text-lg"></i><span>Download JSON</span>
+          </button>
+          <label class="p-3 rounded-xl bg-scada-crimson/15 border border-scada-crimson/40 text-scada-crimson font-bold flex flex-col items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-upload text-lg"></i><span>Import JSON</span>
+            <input type="file" id="import-json-input" accept=".json" class="hidden" />
+          </label>
+        </div>
+        <div class="pt-3 border-t border-scada-border flex items-center justify-between">
+          <button onclick="resetDefaultApps()" class="text-red-400 hover:underline font-mono"><i class="fa-solid fa-rotate-left mr-1"></i>Reset 3 Tautan Default</button>
+          <button onclick="closeModal('json-modal')" class="px-4 py-2 rounded-xl bg-scada-card border border-scada-border text-slate-300 font-semibold">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'ooz_3_apps_liquid_glass_v1';
+    const PREVIEW_MODE_KEY = 'ooz_preview_mode_v1';
+    const CHECKLIST_STATE_KEY = 'ooz_quick_checklist_v1';
+
+    const DEFAULT_APPS = [
+      {
+        id: 'app-pdtr',
+        name: 'Logsheet PDTR dan AMR',
+        category: 'Utilitas & Listrik',
+        icon: 'fa-bolt',
+        accent: 'gold',
+        url: 'https://ooz444.github.io/logsheet-pdtr-amr/',
+        description: 'Pencatatan dan monitoring harian panel PDTR, trafo, kapasitor bank, serta pembacaan AMR.'
+      },
+      {
+        id: 'app-apar',
+        name: 'Digital Checklist Apar',
+        category: 'Proteksi Kebakaran',
+        icon: 'fa-fire-extinguisher',
+        accent: 'crimson',
+        url: 'https://ooz444.github.io/apar/',
+        description: 'Inspeksi digital tabung APAR, tekanan, segel, kondisi fisik, dan riwayat pemeriksaan.'
+      },
+      {
+        id: 'app-arsip',
+        name: 'Checklist Harian Gedung',
+        category: 'Checklist & Gedung',
+        icon: 'fa-building-shield',
+        accent: 'emerald',
+        url: 'https://ooz444.github.io/checklist-arsip-ahu/',
+        description: 'Checklist operasional dan pemeliharaan harian Gedung Arsip Ditjen AHU.'
+      }
+    ];
+
+    const ACCENT_MAP = {
+      crimson: { border: 'border-scada-crimson/40', bg: 'bg-scada-crimson/15', text: 'text-scada-crimson', line: 'bg-scada-crimson', btn: 'bg-scada-crimson text-white shadow-crimson-glow' },
+      gold: { border: 'border-scada-gold/40', bg: 'bg-scada-gold/15', text: 'text-scada-gold', line: 'bg-scada-gold', btn: 'bg-scada-gold text-black shadow-gold-glow' },
+      emerald: { border: 'border-emerald-500/40', bg: 'bg-emerald-500/15', text: 'text-emerald-400', line: 'bg-emerald-500', btn: 'bg-emerald-400 text-black' }
+    };
+
+    let apps = [];
+    let isEditMode = false;
+    let splashInterval = null;
+    let activePreviewId = 'app-pdtr';
+    let previewUseLiveIframe = false;
+    let quickChecklistState = {};
+
+    const SPLASH_STAGES = [
+      { pct: 25, text: 'INITIALIZING LIQUID GLASS...' },
+      { pct: 60, text: 'VERIFYING 3 GITHUB PAGES LINKS...' },
+      { pct: 100, text: 'SYSTEM READY' }
+    ];
+
+    function runSplash() {
+      const splash = document.getElementById('splash-screen');
+      const bar = document.getElementById('splash-progress-bar');
+      const pctEl = document.getElementById('splash-percent');
+      const txtEl = document.getElementById('splash-status-text');
+
+      clearInterval(splashInterval);
+      splash.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+      let progress = 0;
+      bar.style.width = '0%';
+      pctEl.textContent = '0%';
+      txtEl.textContent = SPLASH_STAGES[0].text;
+
+      splashInterval = setInterval(() => {
+        progress += 8;
+        if (progress >= 100) {
+          progress = 100;
+          bar.style.width = '100%';
+          pctEl.textContent = '100%';
+          txtEl.textContent = 'SYSTEM READY';
+          clearInterval(splashInterval);
+          setTimeout(dismissSplash, 350);
+          return;
+        }
+        bar.style.width = `${progress}%`;
+        pctEl.textContent = `${progress}%`;
+        const stage = SPLASH_STAGES.find(s => progress <= s.pct);
+        if (stage) txtEl.textContent = stage.text;
+      }, 55);
+    }
+
+    function dismissSplash() {
+      clearInterval(splashInterval);
+      const splash = document.getElementById('splash-screen');
+      splash.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => splash.classList.add('hidden'), 600);
+    }
+
+    function replaySplash() {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      runSplash();
+    }
+
+    function loadApps() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            apps = parsed;
+          } else {
+            apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+            saveApps();
+          }
+        } else {
+          apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+          saveApps();
+        }
+      } catch (e) {
+        apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+        saveApps();
+      }
+
+      try {
+        previewUseLiveIframe = localStorage.getItem(PREVIEW_MODE_KEY) === 'live';
+      } catch (e) {
+        previewUseLiveIframe = false;
+      }
+
+      try {
+        const savedCheck = localStorage.getItem(CHECKLIST_STATE_KEY);
+        quickChecklistState = savedCheck ? JSON.parse(savedCheck) : {};
+      } catch (e) {
+        quickChecklistState = {};
+      }
+    }
+
+    function saveQuickChecklistState() {
+      try {
+        localStorage.setItem(CHECKLIST_STATE_KEY, JSON.stringify(quickChecklistState));
+      } catch (e) {}
+    }
+
+    function saveApps() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(apps)); }
+      catch (e) { showToast('Gagal menyimpan ke localStorage.', 'error'); }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'border-emerald-500/50 bg-[#0b1f1a] text-emerald-300',
+        error: 'border-scada-crimson/50 bg-[#210d12] text-red-300',
+        info: 'border-scada-gold/50 bg-[#1f1a0a] text-scada-gold'
+      };
+      const t = document.createElement('div');
+      t.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl ${colors[type] || colors.info}`;
+      t.textContent = message;
+      container.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function updateClockAndSchedule() {
+      const now = new Date();
+      const timeStr = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).format(now).replace(/\./g, ':');
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) clockEl.textContent = `${timeStr} WIB`;
+
+      const jktDay = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now).toLowerCase();
+      const pill = document.getElementById('today-schedule-pill');
+      if (pill && (jktDay === 'rabu' || jktDay === 'sabtu')) {
+        pill.innerHTML = `<i class="fa-solid fa-bell animate-scada-pulse mr-1.5"></i>HARI INI (${jktDay.toUpperCase()}): Jadwal Rutin Aktif`;
+      }
+    }
+
+    function updateNetworkStatus() {
+      const dot = document.getElementById('network-dot');
+      const text = document.getElementById('network-text');
+      const el = document.getElementById('network-status');
+      if (navigator.onLine) {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-scada-pulse';
+        text.textContent = 'ONLINE';
+      } else {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-scada-crimson/15 border border-scada-crimson/40 text-scada-crimson';
+        dot.className = 'w-2 h-2 rounded-full bg-scada-crimson';
+        text.textContent = 'OFFLINE';
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderApps() {
+      const grid = document.getElementById('apps-grid');
+      grid.innerHTML = apps.map((app, index) => {
+        const accent = ACCENT_MAP[app.accent] || ACCENT_MAP.gold;
+        const delayMs = index * 70;
+        return `
+          <article class="scada-card glass-spotlight animate-card-stagger rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden" style="animation-delay:${delayMs}ms">
+            <div class="absolute top-0 left-0 right-0 h-1 ${accent.line}"></div>
+            <div class="space-y-4 relative z-10">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl ${accent.bg} border ${accent.border} flex items-center justify-center ${accent.text} text-xl shrink-0">
+                  <i class="fa-solid ${escapeHtml(app.icon || 'fa-cube')}"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 font-mono text-[10px] text-slate-300">
+                  0${index + 1} &bull; ${escapeHtml(app.category)}
+                </span>
+              </div>
+
+              <div>
+                <h4 class="font-display text-2xl font-bold text-white leading-snug">${escapeHtml(app.name)}</h4>
+                <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">${escapeHtml(app.description)}</p>
+              </div>
+            </div>
+
+            <div class="pt-5 mt-5 border-t border-white/10 flex items-center justify-between gap-2 relative z-10" onclick="event.stopPropagation()">
+              <div class="flex items-center gap-1.5">
+                <button onclick="openPreviewModal('${app.id}')" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-cyan-300 transition" title="Preview Modal (Shortcut: ${index + 1})">
+                  <i class="fa-solid fa-expand text-xs"></i>
+                </button>
+              </div>
+              <a href="${escapeHtml(app.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition hover:brightness-110 ${accent.btn}">
+                <span>Buka Aplikasi</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      bindGlassSpotlights();
+    }
+
+    function bindGlassSpotlights() {
+      document.querySelectorAll('.glass-spotlight').forEach(card => {
+        if (card.dataset.spotlightBound) return;
+        card.dataset.spotlightBound = '1';
+        card.addEventListener('pointermove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          card.style.setProperty('--mx', `${x.toFixed(1)}%`);
+          card.style.setProperty('--my', `${y.toFixed(1)}%`);
+        });
+      });
+    }
+
+    function toggleChecklistItem(appId, itemKey) {
+      if (!quickChecklistState[appId]) quickChecklistState[appId] = {};
+      const current = quickChecklistState[appId][itemKey] || 'OK';
+      quickChecklistState[appId][itemKey] = current === 'OK' ? 'CEK' : 'OK';
+      saveQuickChecklistState();
+      const app = apps.find(a => a.id === appId);
+      if (app && !previewUseLiveIframe) {
+        document.getElementById('preview-simulator').innerHTML = buildAppPreviewMarkup(app);
+      }
+    }
+
+    function copyPreviewSummary(appId) {
+      const app = apps.find(a => a.id === appId);
+      if (!app) return;
+      const items = quickChecklistState[appId] || {};
+      const lines = Object.entries(items).map(([k, v]) => `- ${k}: ${v}`);
+      const text = `[OoZ ENGINEERING] ${app.name}\n${lines.length ? lines.join('\n') : 'Status: Normal'}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Ringkasan laporan disalin ke clipboard.', 'success');
+    }
+
+    function togglePreviewSourceMode() {
+      previewUseLiveIframe = !previewUseLiveIframe;
+      try {
+        localStorage.setItem(PREVIEW_MODE_KEY, previewUseLiveIframe ? 'live' : 'sim');
+      } catch (e) {}
+      const app = apps.find(a => a.id === activePreviewId) || apps[0];
+      if (app) applyPreviewSourceMode(app);
+    }
+
+    function applyPreviewSourceMode(app) {
+      const iframe = document.getElementById('preview-iframe');
+      const sim = document.getElementById('preview-simulator');
+      const label = document.getElementById('preview-mode-label');
+
+      if (previewUseLiveIframe) {
+        sim.classList.add('hidden');
+        iframe.classList.remove('hidden');
+        iframe.src = app.url;
+        label.textContent = 'Mode Simulasi';
+        showToast('Memuat Live URL di iframe...', 'info');
+      } else {
+        iframe.classList.add('hidden');
+        iframe.src = 'about:blank';
+        sim.classList.remove('hidden');
+        label.textContent = 'Live URL';
+        sim.innerHTML = buildAppPreviewMarkup(app);
+      }
+    }
+
+    function buildAppPreviewMarkup(app) {
+      if (app.id === 'app-pdtr') {
+        return `
+          <div class="max-w-5xl mx-auto space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+              <div>
+                <span class="text-[11px] font-mono uppercase tracking-widest text-scada-gold">Preview Modul 01 &bull; SCADA Telemetry</span>
+                <h4 class="font-display text-2xl font-bold text-white">Logsheet PDTR &amp; AMR</h4>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/15 border border-emerald-500/40 text-emerald-400">Trafo Normal &bull; cos&phi; 0.96</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                <p class="text-[11px] font-mono text-slate-400">Beban Trafo #1</p>
+                <p class="text-2xl font-mono font-bold text-scada-gold mt-1">642 kVA</p>
+                <p class="text-[11px] text-emerald-400 mt-1">46.5% kapasitas</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                <p class="text-[11px] font-mono text-slate-400">Tegangan Fasa R-S-T</p>
+                <p class="text-2xl font-mono font-bold text-white mt-1">398.4 V</p>
+                <p class="text-[11px] text-cyan-300 mt-1">Frekuensi 50.01 Hz</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                <p class="text-[11px] font-mono text-slate-400">AMR kWh Kumulatif</p>
+                <p class="text-2xl font-mono font-bold text-emerald-400 mt-1">184.920</p>
+                <p class="text-[11px] text-slate-400 mt-1">Sinkronisasi otomatis</p>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-black/35 border border-white/10 overflow-hidden">
+              <div class="px-4 py-2.5 bg-white/5 text-xs font-mono text-slate-300">Log Feeder Terbaru</div>
+              <div class="divide-y divide-white/10 text-xs font-mono">
+                <div class="px-4 py-3 flex justify-between"><span class="text-white">Panel SDP-Lt.1</span><span class="text-emerald-400">218 A &bull; OK</span></div>
+                <div class="px-4 py-3 flex justify-between"><span class="text-white">Chiller &amp; AHU Riser</span><span class="text-scada-gold">310 A &bull; OK</span></div>
+                <div class="px-4 py-3 flex justify-between"><span class="text-white">Capacitor Bank #2</span><span class="text-cyan-300">Step 4 Aktif</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (app.id === 'app-apar') {
+        const rows = [
+          'APAR-01 Lobby Utama (Powder 6kg)',
+          'APAR-08 Ruang Panel (CO2 5kg)',
+          'APAR-14 Koridor Arsip Lt.3'
+        ];
+        const st = quickChecklistState['app-apar'] || {};
+        return `
+          <div class="max-w-5xl mx-auto space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+              <div>
+                <span class="text-[11px] font-mono uppercase tracking-widest text-scada-crimson">Preview Modul 02 &bull; Fire Safety</span>
+                <h4 class="font-display text-2xl font-bold text-white">Digital Checklist APAR</h4>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="copyPreviewSummary('app-apar')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-mono text-white">
+                  <i class="fa-regular fa-copy mr-1.5"></i>Salin Laporan
+                </button>
+                <span class="px-3 py-1 rounded-full text-xs font-mono bg-scada-crimson/15 border border-scada-crimson/40 text-scada-crimson">24/24 Tabung Terinspeksi</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                <p class="text-[11px] font-mono text-slate-400">Tekanan Gauge</p>
+                <p class="text-2xl font-mono font-bold text-emerald-400 mt-1">100% Hijau</p>
+                <p class="text-[11px] text-slate-400 mt-1">15 Bar normal</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                <p class="text-[11px] font-mono text-slate-400">Segel &amp; Pin</p>
+                <p class="text-2xl font-mono font-bold text-white mt-1">Utuh</p>
+                <p class="text-[11px] text-emerald-400 mt-1">Tidak ada tampering</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+                <p class="text-[11px] font-mono text-slate-400">Masa Berlaku</p>
+                <p class="text-2xl font-mono font-bold text-scada-gold mt-1">Valid</p>
+                <p class="text-[11px] text-slate-400 mt-1">Refill berikutnya Q4</p>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-black/35 border border-white/10 overflow-hidden">
+              <div class="px-4 py-2.5 bg-white/5 text-xs font-mono text-slate-300 flex items-center justify-between">
+                <span>Checklist Cepat Titik APAR (Klik untuk ubah status)</span>
+                <span class="text-[10px] text-slate-400">Tersimpan otomatis</span>
+              </div>
+              <div class="divide-y divide-white/10 text-xs font-mono">
+                ${rows.map(label => {
+                  const status = st[label] || 'OK';
+                  const isOk = status === 'OK';
+                  return `
+                    <div class="px-4 py-3 flex items-center justify-between gap-3">
+                      <span class="text-white">${escapeHtml(label)}</span>
+                      <button onclick="toggleChecklistItem('app-apar', '${escapeHtml(label)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${
+                        isOk ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-scada-gold/20 border-scada-gold/50 text-scada-gold'
+                      }">${status}</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const buildingRows = [
+        'AHU Zona Arsip Lt.1 - Lt.4',
+        'Ruang Pompa & Roof Tank',
+        'CCTV & Access Control'
+      ];
+      const bst = quickChecklistState['app-arsip'] || {};
+      return `
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-emerald-400">Preview Modul 03 &bull; Facility Inspection</span>
+              <h4 class="font-display text-2xl font-bold text-white">Checklist Harian Gedung</h4>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="copyPreviewSummary('app-arsip')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-mono text-white">
+                <i class="fa-regular fa-copy mr-1.5"></i>Salin Laporan
+              </button>
+              <span class="px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/15 border border-emerald-500/40 text-emerald-400">Gedung Arsip Ditjen AHU</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <p class="text-[11px] font-mono text-slate-400">Suhu Ruang Arsip</p>
+              <p class="text-2xl font-mono font-bold text-cyan-300 mt-1">21.5 &deg;C</p>
+              <p class="text-[11px] text-emerald-400 mt-1">RH 52% optimal</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <p class="text-[11px] font-mono text-slate-400">Pompa &amp; Tangki Air</p>
+              <p class="text-2xl font-mono font-bold text-white mt-1">88%</p>
+              <p class="text-[11px] text-emerald-400 mt-1">Booster standby</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <p class="text-[11px] font-mono text-slate-400">Penerangan &amp; Exit</p>
+              <p class="text-2xl font-mono font-bold text-scada-gold mt-1">100% Aktif</p>
+              <p class="text-[11px] text-slate-400 mt-1">Emergency lamp OK</p>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-black/35 border border-white/10 overflow-hidden">
+            <div class="px-4 py-2.5 bg-white/5 text-xs font-mono text-slate-300 flex items-center justify-between">
+              <span>Checklist Cepat Harian (Klik untuk ubah status)</span>
+              <span class="text-[10px] text-slate-400">Tersimpan otomatis</span>
+            </div>
+            <div class="divide-y divide-white/10 text-xs font-mono">
+              ${buildingRows.map(label => {
+                const status = bst[label] || 'OK';
+                const isOk = status === 'OK';
+                return `
+                  <div class="px-4 py-3 flex items-center justify-between gap-3">
+                    <span class="text-white">${escapeHtml(label)}</span>
+                    <button onclick="toggleChecklistItem('app-arsip', '${escapeHtml(label)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${
+                      isOk ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-scada-gold/20 border-scada-gold/50 text-scada-gold'
+                    }">${status}</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPreviewTabs(activeId) {
+      const tabsEl = document.getElementById('preview-app-tabs');
+      if (!tabsEl) return;
+      tabsEl.innerHTML = apps.map((item, idx) => {
+        const isActive = item.id === activeId;
+        return `
+          <button onclick="openPreviewModal('${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono border transition shrink-0 ${
+            isActive
+              ? 'bg-scada-gold text-black border-scada-gold font-bold'
+              : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+          }">
+            ${idx + 1}. ${escapeHtml(item.name.split(' ')[0])}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openPreviewModal(id) {
+      const app = apps.find(a => a.id === id) || apps[0];
+      if (!app) return;
+      activePreviewId = app.id;
+
+      const accent = ACCENT_MAP[app.accent] || ACCENT_MAP.gold;
+      const iconEl = document.getElementById('preview-icon');
+      iconEl.className = `w-8 h-8 rounded-lg ${accent.bg} ${accent.text} flex items-center justify-center shrink-0`;
+      iconEl.innerHTML = `<i class="fa-solid ${escapeHtml(app.icon || 'fa-cube')}"></i>`;
+
+      document.getElementById('preview-title').textContent = app.name;
+      document.getElementById('preview-url-text').textContent = app.url;
+      document.getElementById('preview-external-link').href = app.url;
+
+      renderPreviewTabs(app.id);
+      applyPreviewSourceMode(app);
+      document.getElementById('preview-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'preview-modal') document.getElementById('preview-iframe').src = 'about:blank';
+    }
+
+    function openEditAppModal(id) {
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      document.getElementById('form-app-id').value = app.id;
+      document.getElementById('form-app-name').value = app.name;
+      document.getElementById('form-app-url').value = app.url;
+      document.getElementById('form-app-desc').value = app.description;
+      document.getElementById('app-form-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('app-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('form-app-id').value;
+      const idx = apps.findIndex(a => a.id === id);
+      if (idx !== -1) {
+        apps[idx] = {
+          ...apps[idx],
+          name: document.getElementById('form-app-name').value.trim(),
+          url: document.getElementById('form-app-url').value.trim(),
+          description: document.getElementById('form-app-desc').value.trim()
+        };
+        saveApps();
+        renderApps();
+        closeModal('app-form-modal');
+        showToast('Tautan aplikasi diperbarui.', 'success');
+      }
+    });
+
+    function exportConfigJSON() {
+      const blob = new Blob([JSON.stringify({ portal: 'OoZ ENGINEERING · 3 Apps', apps }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ooz-3-apps-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('Backup JSON berhasil diunduh.', 'success');
+    }
+
+    document.getElementById('import-json-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.apps;
+          if (!Array.isArray(list) || list.length === 0) throw new Error();
+          apps = list;
+          saveApps();
+          renderApps();
+          closeModal('json-modal');
+          showToast('Berhasil mengimpor konfigurasi JSON.', 'success');
+        } catch {
+          showToast('File JSON tidak valid.', 'error');
+        }
+      };
+      r.readAsText(file);
+      e.target.value = '';
+    });
+
+    function resetDefaultApps() {
+      apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+      saveApps();
+      renderApps();
+      closeModal('json-modal');
+      showToast('3 tautan default dipulihkan.', 'info');
+    }
+
+    const btnToggleEdit = document.getElementById('btn-toggle-edit');
+    if (btnToggleEdit) {
+      btnToggleEdit.addEventListener('click', () => {
+        isEditMode = !isEditMode;
+        const editLabel = document.getElementById('edit-mode-label');
+        if (editLabel) editLabel.textContent = isEditMode ? 'Selesai Atur' : 'Atur Link';
+        renderApps();
+      });
+    }
+
+    const btnExportImport = document.getElementById('btn-export-import');
+    if (btnExportImport) {
+      btnExportImport.addEventListener('click', () => {
+        document.getElementById('json-modal').classList.remove('hidden');
+      });
+    }
+
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea') return;
+      if (e.key === 'Escape') {
+        ['preview-modal', 'app-form-modal', 'json-modal'].forEach(closeModal);
+      } else if (e.key === '1' && apps[0]) {
+        openPreviewModal(apps[0].id);
+      } else if (e.key === '2' && apps[1]) {
+        openPreviewModal(apps[1].id);
+      } else if (e.key === '3' && apps[2]) {
+        openPreviewModal(apps[2].id);
+      }
+    });
+
+    window.onload = () => {
+      loadApps();
+      renderApps();
+      updateClockAndSchedule();
+      updateNetworkStatus();
+      setInterval(updateClockAndSchedule, 1000);
+      runSplash();
+    };
+  </script>
+</body>
+</html>
