@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OoZ ENGINEERING</title>
+  <!-- Favicon: untuk deployment GitHub Pages / Netlify, letakkan file "logo OoZ.webp" satu folder dengan index.html -->
+  <link rel="icon" type="image/webp" href="logo OoZ.webp" />
+  <link rel="apple-touch-icon" href="logo OoZ.webp" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Rajdhani & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            scada: {
+              bg: '#060913',
+              navy: '#0f131b',
+              panel: '#141923',
+              card: '#181f2c',
+              border: '#252f42',
+              crimson: '#ff4757',
+              gold: '#e2b969',
+              emerald: '#10b981',
+              cyan: '#38bdf8',
+            }
+          },
+          boxShadow: {
+            'crimson-glow': '0 0 24px -5px rgba(255, 71, 87, 0.45)',
+            'gold-glow': '0 0 28px -6px rgba(226, 185, 105, 0.4)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #060913;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(ellipse 65% 55% at 12% 8%, rgba(226, 185, 105, 0.24), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 88% 16%, rgba(56, 189, 248, 0.22), transparent 60%),
+        radial-gradient(ellipse 55% 55% at 75% 88%, rgba(16, 185, 129, 0.18), transparent 62%),
+        radial-gradient(ellipse 50% 45% at 24% 85%, rgba(244, 63, 94, 0.14), transparent 60%);
+      background-size: 140% 140%;
+      background-attachment: fixed;
+      animation: liquidAurora 18s ease-in-out infinite alternate;
+      overflow-x: hidden;
+    }
+
+    @keyframes liquidAurora {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 60% 40%; }
+      100% { background-position: 100% 100%; }
+    }
+
+    /* Liquid Glass Bento Cards */
+    .scada-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(15, 23, 42, 0.42) 100%);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+        0 18px 42px -18px rgba(0, 0, 0, 0.72);
+      transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .scada-card:hover {
+      border-color: rgba(255, 255, 255, 0.36);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(226, 185, 105, 0.08) 55%, rgba(15, 23, 42, 0.46) 100%);
+      transform: translateY(-4px) scale(1.008);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+        0 24px 52px -18px rgba(0, 0, 0, 0.82),
+        0 0 30px -10px rgba(226, 185, 105, 0.32);
+    }
+
+    /* Pointer Specular Highlight on Liquid Glass Cards */
+    .glass-spotlight {
+      position: relative;
+    }
+    .glass-spotlight::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.18),
+        rgba(226, 185, 105, 0.08) 38%,
+        transparent 70%
+      );
+      transition: opacity 0.25s ease;
+      z-index: 1;
+    }
+    .glass-spotlight:hover::before {
+      opacity: 1;
+    }
+
+    /* Hover Preview Popover on App Cards */
+    .app-hover-preview {
+      position: fixed;
+      z-index: 55;
+      width: 284px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.95), rgba(6, 9, 19, 0.98));
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 22px 50px -12px rgba(0, 0, 0, 0.85), 0 0 24px -8px rgba(226, 185, 105, 0.35);
+    }
+    .app-hover-preview.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes cardStaggerIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-stagger {
+      animation: cardStaggerIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    /* Splash Screen Orbit Animations */
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes orbitSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes logoReveal {
+      0% { opacity: 0; transform: scale(0.84) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes scadaPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+
+    .animate-orbit { animation: orbitSpin 16s linear infinite; }
+    .animate-orbit-rev { animation: orbitSpinReverse 11s linear infinite; }
+    .animate-logo-reveal { animation: logoReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-scada-pulse { animation: scadaPulse 2s ease-in-out infinite; }
+
+    /* Squircle Logo Frame & Gold Glow */
+    .ooz-squircle {
+      border-radius: 22%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(15, 32, 53, 0.78));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 30px -10px rgba(0, 0, 0, 0.85), 0 0 22px -6px rgba(245, 183, 0, 0.38);
+      overflow: hidden;
+    }
+
+    @keyframes goldLogoGlow {
+      0%, 100% {
+        box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.9), 0 0 24px -4px rgba(245, 183, 0, 0.45);
+        border-color: rgba(230, 200, 135, 0.85);
+      }
+      50% {
+        box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.95), 0 0 38px 2px rgba(245, 183, 0, 0.65);
+        border-color: rgba(245, 183, 0, 1);
+      }
+    }
+
+    .ooz-logo-glow {
+      animation: goldLogoGlow 2.8s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #06090f; }
+    ::-webkit-scrollbar-thumb { background: #1f2b47; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f5b700; }
+
+    /* Eco Paperless Auto-Slide Animations */
+    @keyframes ecoSlideProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .eco-progress-animate {
+      animation: ecoSlideProgress 4.5s linear forwards;
+    }
+    .eco-progress-paused {
+      animation-play-state: paused !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-scada-gold selection:text-black">
+
+  <!-- =========================================================
+       1. ANIMATED SPLASH SCREEN
+  ========================================================== -->
+  <div id="splash-screen" class="fixed inset-0 z-[100] bg-[#06090f] flex flex-col items-center justify-center p-6 transition-opacity duration-700">
+    <div class="pointer-events-none absolute w-[420px] h-[420px] rounded-full bg-scada-gold/10 blur-[110px]"></div>
+    <div class="pointer-events-none absolute w-[320px] h-[320px] rounded-full bg-scada-crimson/10 blur-[90px] translate-x-16 translate-y-12"></div>
+
+    <div class="relative w-44 h-44 flex items-center justify-center mb-8 animate-logo-reveal">
+      <div class="absolute inset-0 rounded-full border border-scada-gold/30 border-dashed animate-orbit"></div>
+      <div class="absolute inset-3 rounded-full border border-scada-crimson/40 border-t-transparent border-b-transparent animate-orbit-rev"></div>
+      <div class="relative w-[112px] h-[112px] ooz-squircle ooz-logo-glow flex items-center justify-center">
+        <img src="logo OoZ.webp" alt="OoZ ENGINEERING" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+        <!-- Fallback SVG Logo -->
+        <svg class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="OoZ ENGINEERING Logo">
+          <defs>
+            <linearGradient id="oozGoldSplash" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f3dfae" />
+              <stop offset="50%" stop-color="#d4b06a" />
+              <stop offset="100%" stop-color="#f5b700" />
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="26" fill="#0f2035" />
+          <path d="M46 53V34L61 24L75 34V54" stroke="url(#oozGoldSplash)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <line x1="60.5" y1="24" x2="60.5" y2="57" stroke="url(#oozGoldSplash)" stroke-width="3" stroke-linecap="round" />
+          <circle cx="40" cy="70" r="16" stroke="url(#oozGoldSplash)" stroke-width="5.5" />
+          <circle cx="60.5" cy="68" r="8.5" fill="#0f2035" stroke="url(#oozGoldSplash)" stroke-width="4.5" />
+          <path d="M71 54H95L72 86H96" stroke="url(#oozGoldSplash)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="text-center relative z-10 mb-7">
+      <p class="font-mono text-[11px] uppercase tracking-[0.35em] text-scada-gold mb-2">Building Management &amp; Engineering</p>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white">
+        OoZ <span class="text-scada-gold">ENGINEERING</span>
+      </h1>
+      <p class="text-xs sm:text-sm font-mono text-slate-400 mt-1">&bull; 3 Modul Operasional Aktif</p>
+    </div>
+
+    <div class="w-full max-w-sm relative z-10 space-y-2.5">
+      <div class="h-1.5 w-full rounded-full bg-scada-panel border border-scada-border overflow-hidden">
+        <div id="splash-progress-bar" class="h-full w-0 bg-gradient-to-r from-scada-crimson via-scada-gold to-emerald-400 transition-all duration-150 ease-out"></div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] font-mono">
+        <span id="splash-status-text" class="text-scada-gold tracking-wider">INITIALIZING SCADA CORE...</span>
+        <span id="splash-percent" class="text-white font-bold">0%</span>
+      </div>
+    </div>
+
+    <button type="button" onclick="dismissSplash()" class="mt-8 relative z-10 text-[11px] font-mono text-slate-500 hover:text-white uppercase tracking-widest transition">
+      Lewati Intro &rarr;
+    </button>
+  </div>
+
+  <!-- =========================================================
+       2. STICKY GLASS NAVBAR
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-white/[0.05] backdrop-blur-2xl saturate-150 border-b border-white/15 shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)]">
+    <div class="h-[2px] w-full bg-gradient-to-r from-cyan-300/60 via-scada-gold to-emerald-300/60"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <a href="#beranda" class="flex items-center gap-3 shrink-0 group">
+          <div class="relative w-[40px] h-[40px] ooz-squircle flex items-center justify-center group-hover:border-scada-gold transition shrink-0">
+            <img src="logo OoZ.webp" alt="OoZ ENGINEERING" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <svg class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="OoZ ENGINEERING Logo">
+              <rect width="120" height="120" rx="26" fill="#0f2035" />
+              <path d="M46 53V34L61 24L75 34V54" stroke="#e6c887" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="40" cy="70" r="16" stroke="#e6c887" stroke-width="5.5" />
+              <circle cx="60.5" cy="68" r="8.5" fill="#0f2035" stroke="#e6c887" stroke-width="4.5" />
+              <path d="M71 54H95L72 86H96" stroke="#e6c887" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="font-display font-bold text-base sm:text-lg tracking-wide text-white">
+              OoZ <span class="text-scada-gold">ENGINEERING</span>
+            </div>
+            <div class="text-[10px] font-mono text-slate-400 tracking-wider uppercase">OoZ App Portal</div>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-300">
+          <a href="#beranda" class="hover:text-scada-gold transition">Beranda</a>
+          <a href="#aplikasi" class="hover:text-scada-gold transition">3 Aplikasi Utama</a>
+          <a href="#jadwal" class="hover:text-scada-gold transition">Jadwal Rutin</a>
+          <a href="#pengembangan" class="hover:text-scada-gold transition">Aplikasi Dalam Pengembangan</a>
+        </nav>
+
+        <div class="flex items-center gap-2 text-[11px] font-mono">
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-scada-panel/90 border border-scada-border text-white">
+            <i class="fa-regular fa-clock text-scada-gold"></i>
+            <span id="live-clock">--:--:-- WIB</span>
+          </div>
+          <button type="button" onclick="replaySplash()" class="px-2.5 py-1.5 rounded-lg bg-scada-panel/90 hover:bg-[#1f293d] border border-scada-border text-scada-gold transition flex items-center gap-1.5" title="Putar Ulang Intro">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span class="hidden sm:inline">Intro</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- =========================================================
+         3. HERO SECTION
+    ========================================================== -->
+    <section id="beranda" class="relative overflow-hidden py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="scada-card rounded-3xl p-7 sm:p-10 relative overflow-hidden">
+          <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-scada-gold/15 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
+
+          <div class="relative z-10 space-y-5">
+            <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.06] tracking-tight">
+              Operasional Presisi, <span class="text-transparent bg-clip-text bg-gradient-to-r from-scada-gold via-amber-200 to-emerald-400">Tanpa Kertas</span>
+            </h2>
+
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              Portal terpadu <strong class="text-white">OoZ ENGINEERING</strong> untuk <strong class="text-scada-gold">Logsheet PDTR dan AMR</strong>, <strong class="text-scada-gold">Digital Checklist Apar</strong>, dan <strong class="text-scada-gold">Checklist Harian Gedung</strong>.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="#aplikasi" class="px-6 py-3 rounded-xl bg-gradient-to-r from-scada-gold to-amber-300 hover:brightness-110 text-black text-sm font-bold flex items-center gap-2 shadow-gold-glow transition">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Buka 3 Aplikasi</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kotak Edukasi Hemat Kertas (Paperless) dengan Auto-Slide Per Poin -->
+        <div id="eco-paperless-card" class="scada-card glass-spotlight rounded-3xl p-7 sm:p-10 mt-6 border border-emerald-500/35 relative overflow-hidden">
+          <div id="eco-ambient-glow" class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl transition-colors duration-700"></div>
+          <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-cyan-400/15 blur-3xl"></div>
+
+          <div class="relative z-10 space-y-6">
+            <!-- Header & Deskripsi Utama -->
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+              <div class="space-y-3.5 max-w-4xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300 uppercase tracking-widest shadow-sm">
+                  <i class="fa-solid fa-leaf"></i>
+                  <span>Inisiatif Paperless</span>
+                </div>
+                <p class="text-base sm:text-lg lg:text-xl text-slate-200 leading-relaxed font-medium">
+                  Tujuan utama menghemat kertas adalah mengurangi penebangan pohon (deforestasi) dan menjaga kelestarian lingkungan, sekaligus menekan biaya serta pemakaian energi dan air dalam proses produksinya.
+                </p>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0 self-start">
+                <span id="eco-slide-counter" class="px-3.5 py-1.5 rounded-full bg-black/45 border border-white/15 font-mono text-xs sm:text-sm font-bold text-emerald-300 tracking-wider">01 / 05</span>
+                <button type="button" onclick="prevEcoSlide()" aria-label="Poin Sebelumnya" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition hover:scale-105 active:scale-95">
+                  <i class="fa-solid fa-chevron-left text-sm"></i>
+                </button>
+                <button type="button" onclick="nextEcoSlide()" aria-label="Poin Berikutnya" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition hover:scale-105 active:scale-95">
+                  <i class="fa-solid fa-chevron-right text-sm"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Label & Viewport Auto-Slide Per Poin -->
+            <div class="space-y-4">
+              <p class="font-mono text-xs sm:text-sm uppercase tracking-[0.22em] text-emerald-300/95 font-semibold">
+                Secara lebih rinci, tujuannya meliputi:
+              </p>
+
+              <div class="relative rounded-2xl bg-black/40 border border-white/15 p-6 sm:p-8 lg:p-9 overflow-hidden min-h-[168px] sm:min-h-[180px] flex items-center shadow-inner">
+                <div id="eco-slide-content" class="w-full transition-all duration-300 ease-out" style="transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);">
+                  <!-- Diisi otomatis oleh JavaScript -->
+                </div>
+                <!-- Progress Bar Auto-Slide -->
+                <div class="absolute bottom-0 left-0 right-0 h-1.5 bg-white/10">
+                  <div id="eco-slide-progress" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-cyan-300 to-scada-gold shadow-[0_0_12px_rgba(16,185,129,0.6)]"></div>
+                </div>
+              </div>
+
+              <!-- Indikator Pill/Dots -->
+              <div id="eco-slide-dots" class="flex items-center justify-center sm:justify-start gap-2.5 pt-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. 3 TAUTAN APLIKASI UTAMA
+    ========================================================== -->
+    <section id="aplikasi" class="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-scada-gold">Quick Launch Hub</p>
+          <h3 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">3 Aplikasi Utama</h3>
+        </div>
+        <p class="text-[11px] font-mono text-slate-400">
+          Arahkan kursor untuk preview
+        </p>
+      </div>
+
+      <div id="apps-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Floating Hover Preview Popover -->
+    <div id="app-hover-preview" class="app-hover-preview rounded-2xl p-3 hidden sm:block" aria-hidden="true">
+      <div id="hover-preview-thumb" class="relative h-44 w-full rounded-xl overflow-hidden border border-white/10 bg-[#06090f]">
+        <img id="hover-preview-img" src="" alt="Preview Aplikasi" class="w-full h-full object-cover object-top" />
+        <div id="hover-preview-fallback" class="hidden absolute inset-0"></div>
+      </div>
+      <div class="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+        <div class="min-w-0">
+          <div id="hover-preview-title" class="text-xs font-bold text-white truncate"></div>
+          <div id="hover-preview-sub" class="text-[10px] font-mono text-slate-400 truncate"></div>
+        </div>
+        <span id="hover-preview-badge" class="px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-scada-gold shrink-0">PREVIEW</span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         5. JADWAL OPERASIONAL RUTIN
+    ========================================================== -->
+    <section id="jadwal" class="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="scada-card rounded-3xl p-6 sm:p-8 border border-scada-gold/30">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.25em] text-scada-gold">SOP Operasional</p>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Jadwal Rutin &amp; Inspeksi</h3>
+          </div>
+          <span id="today-schedule-pill" class="self-start md:self-auto px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-scada-gold/15 border border-scada-gold/40 text-scada-gold">
+            <i class="fa-solid fa-calendar-day mr-1.5"></i>Jadwal Rutin: Rabu &amp; Sabtu
+          </span>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-black/35 border border-scada-gold/35 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-gold text-black font-mono text-[10px] font-bold">HARIAN</span>
+              <i class="fa-solid fa-bolt text-scada-gold"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Logsheet PDTR &amp; AMR</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pencatatan beban trafo, tegangan, arus, kapasitor bank, dan meteran AMR.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-scada-crimson/35 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-crimson text-white font-mono text-[10px] font-bold">BERKALA</span>
+              <i class="fa-solid fa-fire-extinguisher text-scada-crimson"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Digital Checklist APAR</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pemeriksaan tekanan tabung, segel, selang, dan masa berlaku APAR di seluruh area.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-emerald-500/35 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-black font-mono text-[10px] font-bold">SETIAP HARI</span>
+              <i class="fa-solid fa-clipboard-check text-emerald-400"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Checklist Harian Gedung</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Inspeksi rutin Gedung Arsip Ditjen AHU &amp; fasilitas pendukung harian.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5B. APLIKASI DALAM PENGEMBANGAN
+    ========================================================== -->
+    <section id="pengembangan" class="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="scada-card rounded-3xl p-6 sm:p-8 border border-cyan-400/25">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.25em] text-cyan-300">Roadmap &amp; R&amp;D</p>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Aplikasi Dalam Pengembangan</h3>
+          </div>
+          <span class="self-start md:self-auto px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-cyan-400/10 border border-cyan-400/35 text-cyan-300">
+            <i class="fa-solid fa-flask mr-1.5"></i>8 Modul Pipeline
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-gold/15 text-scada-gold font-mono text-[10px] font-bold">R&amp;D</span>
+              <i class="fa-solid fa-bolt text-scada-gold"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Logsheet PLN &amp; Genset</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Monitoring suplai PLN 1.380 kVA, pemanasan Genset Rabu &amp; Sabtu, serta level BBM.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-crimson/15 text-scada-crimson font-mono text-[10px] font-bold">PROTOTYPE</span>
+              <i class="fa-solid fa-fire-extinguisher text-scada-crimson"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Fire Pump &amp; Hydrant</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pencatatan tekanan jockey, electric, dan diesel fire pump beserta jadwal uji rutin.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 font-mono text-[10px] font-bold">DRAFT</span>
+              <i class="fa-solid fa-snowflake text-cyan-300"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">HVAC &amp; Chiller Log</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Suhu supply/return, tekanan kompresor, dan status AHU per zona lantai gedung.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">PLANNED</span>
+              <i class="fa-solid fa-droplet text-emerald-400"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">STP &amp; Water Treatment</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pemantauan debit air bersih, pompa transfer, roof tank, dan kualitas effluent.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 font-mono text-[10px] font-bold">DRAFT</span>
+              <i class="fa-solid fa-arrows-rotate text-cyan-300"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Handover Shift Digital</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Serah terima tugas antar shift Pagi, Sore, dan Malam beserta catatan temuan lapangan.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-scada-gold/15 text-scada-gold font-mono text-[10px] font-bold">PROTOTYPE</span>
+              <i class="fa-solid fa-wrench text-scada-gold"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Work Order &amp; Ticketing</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Pelacakan perbaikan fasilitas, prioritas kerusakan, dan status penyelesaian teknisi.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">PLANNED</span>
+              <i class="fa-solid fa-boxes-stacked text-emerald-400"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">Sparepart &amp; Inventory</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Stok material elektrikal, mekanikal, filter, dan ambang batas reorder otomatis.</p>
+          </div>
+
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">PLANNED</span>
+              <i class="fa-solid fa-mobile-screen text-emerald-400"></i>
+            </div>
+            <h4 class="font-bold text-white text-sm">PWA Offline Sync</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Antrean draft lokal saat sinyal drop dan sinkronisasi otomatis ke Firebase.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       6. FOOTER RINGKAS
+  ========================================================== -->
+  <footer class="mt-8 border-t border-white/15 bg-white/[0.03] backdrop-blur-2xl py-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 ooz-squircle flex items-center justify-center shrink-0">
+          <img src="logo OoZ.webp" alt="OoZ ENGINEERING" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+          <svg class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="120" height="120" rx="26" fill="#0f2035" />
+            <circle cx="40" cy="70" r="16" stroke="#e6c887" stroke-width="6" />
+            <path d="M71 54H95L72 86H96" stroke="#e6c887" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span>&copy; 2026 OoZ ENGINEERING</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="network-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-scada-pulse"></span>
+          <span id="network-text">ONLINE</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODALS (EDIT URL, BACKUP JSON)
+  ========================================================== -->
+  <div id="app-form-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-scada-panel border border-scada-border rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-scada-border bg-[#090f1d] flex items-center justify-between">
+        <h3 id="app-form-title" class="text-base font-bold text-white">Edit Tautan Aplikasi</h3>
+        <button type="button" onclick="closeModal('app-form-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="app-form" class="p-5 space-y-4">
+        <input type="hidden" id="form-app-id" />
+        <div>
+          <label class="block text-xs font-mono uppercase text-slate-300 mb-1">Nama Aplikasi *</label>
+          <input id="form-app-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#06090f] border border-scada-border text-sm text-white focus:outline-none focus:border-scada-gold" />
+        </div>
+        <div>
+          <label class="block text-xs font-mono uppercase text-slate-300 mb-1">URL Live *</label>
+          <input id="form-app-url" type="url" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#06090f] border border-scada-border text-sm font-mono text-scada-gold focus:outline-none focus:border-scada-gold" />
+        </div>
+        <div>
+          <label class="block text-xs font-mono uppercase text-slate-300 mb-1">Deskripsi *</label>
+          <textarea id="form-app-desc" rows="3" required class="w-full px-3.5 py-2 rounded-xl bg-[#06090f] border border-scada-border text-sm text-white focus:outline-none focus:border-scada-gold"></textarea>
+        </div>
+        <div class="pt-3 border-t border-scada-border flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('app-form-modal')" class="px-4 py-2 rounded-xl bg-scada-card border border-scada-border text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-scada-gold text-black text-xs font-bold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="json-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-scada-panel border border-scada-border rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-scada-border bg-[#090f1d] flex items-center justify-between">
+        <h3 class="text-base font-bold text-white"><i class="fa-solid fa-code text-scada-gold mr-2"></i>Backup / Import JSON</h3>
+        <button type="button" onclick="closeModal('json-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="exportConfigJSON()" class="p-3 rounded-xl bg-scada-gold/15 border border-scada-gold/40 text-scada-gold font-bold flex flex-col items-center gap-1.5">
+            <i class="fa-solid fa-download text-lg"></i><span>Download JSON</span>
+          </button>
+          <label class="p-3 rounded-xl bg-scada-crimson/15 border border-scada-crimson/40 text-scada-crimson font-bold flex flex-col items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-upload text-lg"></i><span>Import JSON</span>
+            <input type="file" id="import-json-input" accept=".json" class="hidden" />
+          </label>
+        </div>
+        <div class="pt-3 border-t border-scada-border flex items-center justify-between">
+          <button type="button" onclick="resetDefaultApps()" class="text-red-400 hover:underline font-mono"><i class="fa-solid fa-rotate-left mr-1"></i>Reset 3 Tautan Default</button>
+          <button type="button" onclick="closeModal('json-modal')" class="px-4 py-2 rounded-xl bg-scada-card border border-scada-border text-slate-300 font-semibold">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'ooz_3_apps_v1';
+
+    const DEFAULT_APPS = [
+      {
+        id: 'app-pdtr',
+        name: 'Logsheet PDTR dan AMR',
+        category: 'Utilitas & Listrik',
+        icon: 'fa-bolt',
+        accent: 'gold',
+        url: 'https://ooz444.github.io/logsheet-pdtr-amr/',
+        previewImage: 'Logsheet PDTR.png',
+        description: 'Pencatatan dan monitoring harian panel PDTR, trafo, kapasitor bank, serta pembacaan AMR.'
+      },
+      {
+        id: 'app-apar',
+        name: 'Digital Checklist Apar',
+        category: 'Proteksi Kebakaran',
+        icon: 'fa-fire-extinguisher',
+        accent: 'crimson',
+        url: 'https://ooz444.github.io/apar/',
+        previewImage: 'apar-preview.jpg',
+        description: 'Inspeksi digital tabung APAR, tekanan, segel, kondisi fisik, dan riwayat pemeriksaan.'
+      },
+      {
+        id: 'app-arsip',
+        name: 'Checklist Harian Gedung',
+        category: 'Checklist & Gedung',
+        icon: 'fa-building-shield',
+        accent: 'emerald',
+        url: 'https://ooz444.github.io/checklist-arsip-ahu/',
+        previewImage: 'Gedung Arsip.png',
+        description: 'Checklist operasional dan pemeliharaan harian Gedung Arsip Ditjen AHU.'
+      }
+    ];
+
+    const ACCENT_MAP = {
+      crimson: { border: 'border-scada-crimson/40', bg: 'bg-scada-crimson/15', text: 'text-scada-crimson', line: 'bg-scada-crimson', btn: 'bg-scada-crimson text-white shadow-crimson-glow' },
+      gold: { border: 'border-scada-gold/40', bg: 'bg-scada-gold/15', text: 'text-scada-gold', line: 'bg-scada-gold', btn: 'bg-scada-gold text-black shadow-gold-glow' },
+      emerald: { border: 'border-emerald-500/40', bg: 'bg-emerald-500/15', text: 'text-emerald-400', line: 'bg-emerald-500', btn: 'bg-emerald-400 text-black' }
+    };
+
+    let apps = [];
+    let isEditMode = false;
+    let splashInterval = null;
+    let activeHoverAppId = null;
+
+    const SPLASH_STAGES = [
+      { pct: 25, text: 'INITIALIZING SCADA CORE...' },
+      { pct: 60, text: 'VERIFYING 3 GITHUB PAGES LINKS...' },
+      { pct: 100, text: 'SYSTEM READY' }
+    ];
+
+    const ECO_SLIDES = [
+      {
+        tag: 'LINGKUNGAN',
+        title: 'Melindungi hutan dan ekosistem',
+        text: 'Kertas berasal dari kayu, sehingga konsumsi yang lebih rendah membantu menekan laju deforestasi dan menjaga habitat satwa.',
+        icon: 'fa-tree',
+        iconBox: 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300 shadow-[0_0_28px_-4px_rgba(16,185,129,0.55)]',
+        titleColor: 'text-white',
+        tagColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/35',
+        glowClass: 'bg-emerald-500/25',
+        dotColor: 'bg-emerald-400'
+      },
+      {
+        tag: 'SUMBER DAYA',
+        title: 'Menghemat air dan energi',
+        text: 'Produksi kertas membutuhkan air dalam jumlah besar serta listrik/bahan bakar untuk mesin pengolahan.',
+        icon: 'fa-droplet',
+        iconBox: 'bg-cyan-400/20 border-cyan-300/50 text-cyan-300 shadow-[0_0_28px_-4px_rgba(56,189,248,0.55)]',
+        titleColor: 'text-white',
+        tagColor: 'text-cyan-300 bg-cyan-400/15 border-cyan-400/35',
+        glowClass: 'bg-cyan-400/25',
+        dotColor: 'bg-cyan-400'
+      },
+      {
+        tag: 'EMISI & POLUSI',
+        title: 'Menekan emisi karbon dan polusi',
+        text: 'Mengurangi produksi kertas membantu menurunkan emisi gas rumah kaca dan limbah (termasuk sisa tinta atau zat kimia).',
+        icon: 'fa-cloud',
+        iconBox: 'bg-amber-400/20 border-scada-gold/60 text-scada-gold shadow-[0_0_28px_-4px_rgba(226,185,105,0.55)]',
+        titleColor: 'text-white',
+        tagColor: 'text-scada-gold bg-scada-gold/15 border-scada-gold/40',
+        glowClass: 'bg-scada-gold/25',
+        dotColor: 'bg-scada-gold'
+      },
+      {
+        tag: 'LIMBAH TPA',
+        title: 'Mengurangi sampah TPA',
+        text: 'Kertas yang tidak terkendali menyumbang porsi sampah yang cukup besar di tempat pembuangan akhir.',
+        icon: 'fa-recycle',
+        iconBox: 'bg-rose-500/20 border-rose-400/55 text-rose-300 shadow-[0_0_28px_-4px_rgba(244,63,94,0.5)]',
+        titleColor: 'text-white',
+        tagColor: 'text-rose-300 bg-rose-500/15 border-rose-500/35',
+        glowClass: 'bg-rose-500/25',
+        dotColor: 'bg-rose-400'
+      },
+      {
+        tag: 'EFISIENSI',
+        title: 'Efisiensi biaya',
+        text: 'Pengeluaran untuk pembelian kertas, tinta, dan ruang penyimpanan fisik bisa ditekan.',
+        icon: 'fa-coins',
+        iconBox: 'bg-sky-500/20 border-sky-400/55 text-sky-300 shadow-[0_0_28px_-4px_rgba(14,165,233,0.55)]',
+        titleColor: 'text-white',
+        tagColor: 'text-sky-300 bg-sky-500/15 border-sky-500/35',
+        glowClass: 'bg-sky-500/25',
+        dotColor: 'bg-sky-400'
+      }
+    ];
+
+    let ecoSlideIndex = 0;
+    let ecoSlideTimer = null;
+    let isEcoPaused = false;
+    const ECO_INTERVAL_MS = 4500;
+
+    function restartEcoProgressBar() {
+      const bar = document.getElementById('eco-slide-progress');
+      if (!bar) return;
+      bar.classList.remove('eco-progress-animate', 'eco-progress-paused');
+      void bar.offsetWidth;
+      bar.classList.add('eco-progress-animate');
+      if (isEcoPaused) bar.classList.add('eco-progress-paused');
+    }
+
+    function renderEcoSlide(animate = true) {
+      const content = document.getElementById('eco-slide-content');
+      const counter = document.getElementById('eco-slide-counter');
+      const dotsEl = document.getElementById('eco-slide-dots');
+      const ambientGlow = document.getElementById('eco-ambient-glow');
+      if (!content) return;
+
+      const slide = ECO_SLIDES[ecoSlideIndex];
+      const numLabel = String(ecoSlideIndex + 1).padStart(2, '0');
+      const totalLabel = String(ECO_SLIDES.length).padStart(2, '0');
+
+      const applyContent = () => {
+        content.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border ${slide.iconBox} flex items-center justify-center text-3xl sm:text-4xl shrink-0">
+              <i class="fa-solid ${slide.icon}"></i>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border ${slide.tagColor} font-mono text-[11px] sm:text-xs font-bold uppercase tracking-widest">
+                <span>${numLabel} / ${totalLabel}</span>
+                <span class="opacity-60">&bull;</span>
+                <span>${escapeHtml(slide.tag)}</span>
+              </span>
+              <h4 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold ${slide.titleColor} leading-tight tracking-tight">
+                ${escapeHtml(slide.title)}
+              </h4>
+              <p class="text-base sm:text-lg lg:text-xl text-slate-200 leading-relaxed max-w-3xl">
+                ${escapeHtml(slide.text)}
+              </p>
+            </div>
+          </div>
+        `;
+        content.style.opacity = '1';
+        content.style.transform = 'translateY(0) scale(1)';
+      };
+
+      if (animate) {
+        content.style.opacity = '0';
+        content.style.transform = 'translateY(12px) scale(0.985)';
+        setTimeout(applyContent, 160);
+      } else {
+        applyContent();
+      }
+
+      if (ambientGlow) {
+        ambientGlow.className = `pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full blur-3xl transition-colors duration-700 ${slide.glowClass}`;
+      }
+
+      if (counter) {
+        counter.textContent = `${numLabel} / ${totalLabel}`;
+      }
+
+      if (dotsEl) {
+        dotsEl.innerHTML = ECO_SLIDES.map((s, i) => `
+          <button type="button" onclick="goToEcoSlide(${i})" aria-label="Buka poin ${i + 1}" class="h-2 rounded-full transition-all duration-300 ${i === ecoSlideIndex ? `w-10 ${s.dotColor} shadow-[0_0_10px_rgba(255,255,255,0.25)]` : 'w-2.5 bg-white/20 hover:bg-white/40'}"></button>
+        `).join('');
+      }
+
+      restartEcoProgressBar();
+    }
+
+    function startEcoAutoSlide() {
+      clearInterval(ecoSlideTimer);
+      ecoSlideTimer = setInterval(() => {
+        if (isEcoPaused) return;
+        ecoSlideIndex = (ecoSlideIndex + 1) % ECO_SLIDES.length;
+        renderEcoSlide(true);
+      }, ECO_INTERVAL_MS);
+    }
+
+    function goToEcoSlide(index) {
+      ecoSlideIndex = (index + ECO_SLIDES.length) % ECO_SLIDES.length;
+      renderEcoSlide(true);
+      startEcoAutoSlide();
+    }
+
+    function nextEcoSlide() {
+      goToEcoSlide(ecoSlideIndex + 1);
+    }
+
+    function prevEcoSlide() {
+      goToEcoSlide(ecoSlideIndex - 1);
+    }
+
+    function initEcoSlider() {
+      const card = document.getElementById('eco-paperless-card');
+      if (card && !card.dataset.hoverBound) {
+        card.dataset.hoverBound = '1';
+        card.addEventListener('pointerenter', () => {
+          isEcoPaused = true;
+          const bar = document.getElementById('eco-slide-progress');
+          if (bar) bar.classList.add('eco-progress-paused');
+        });
+        card.addEventListener('pointerleave', () => {
+          isEcoPaused = false;
+          const bar = document.getElementById('eco-slide-progress');
+          if (bar) bar.classList.remove('eco-progress-paused');
+        });
+      }
+      renderEcoSlide(false);
+      startEcoAutoSlide();
+    }
+
+    /**
+     * Generates a clean inline SVG mockup fallback so hover previews never show broken images.
+     */
+    function buildPreviewFallbackSvg(app) {
+      const palette = {
+        gold: { accent: '#e2b969', glow: 'rgba(226,185,105,0.22)', metric1: '402.4 V', metric2: '68.4%' },
+        crimson: { accent: '#ff4757', glow: 'rgba(255,71,87,0.22)', metric1: '100% OK', metric2: '0 ALERT' },
+        emerald: { accent: '#10b981', glow: 'rgba(16,185,129,0.22)', metric1: 'SHIFT A', metric2: 'VERIFIED' }
+      }[app.accent] || { accent: '#e2b969', glow: 'rgba(226,185,105,0.22)', metric1: 'ACTIVE', metric2: 'ONLINE' };
+
+      return `
+        <div class="w-full h-full flex flex-col justify-between p-3.5 relative overflow-hidden" style="background: radial-gradient(circle at 80% 15%, ${palette.glow}, transparent 60%), #070c17;">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full" style="background:${palette.accent}"></span>
+              <span class="font-mono text-[9px] uppercase tracking-widest text-slate-300">SCADA MOCKUP</span>
+            </div>
+            <span class="font-mono text-[9px] text-slate-400">OoZ.LIVE</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 my-2">
+            <div class="rounded-lg bg-white/[0.04] border border-white/10 p-2">
+              <div class="text-[8px] font-mono text-slate-400">STATUS</div>
+              <div class="text-xs font-mono font-bold text-white mt-0.5">${palette.metric1}</div>
+            </div>
+            <div class="rounded-lg bg-white/[0.04] border border-white/10 p-2">
+              <div class="text-[8px] font-mono text-slate-400">TELEMETRY</div>
+              <div class="text-xs font-mono font-bold mt-0.5" style="color:${palette.accent}">${palette.metric2}</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full w-4/5 rounded-full" style="background:${palette.accent}"></div>
+            </div>
+            <div class="flex items-center justify-between text-[9px] font-mono text-slate-400">
+              <span>${escapeHtml(app.category)}</span>
+              <span>PREVIEW</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runSplash() {
+      const splash = document.getElementById('splash-screen');
+      const bar = document.getElementById('splash-progress-bar');
+      const pctEl = document.getElementById('splash-percent');
+      const txtEl = document.getElementById('splash-status-text');
+
+      clearInterval(splashInterval);
+      splash.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+      let progress = 0;
+      bar.style.width = '0%';
+      pctEl.textContent = '0%';
+      txtEl.textContent = SPLASH_STAGES[0].text;
+
+      splashInterval = setInterval(() => {
+        progress += 10;
+        if (progress >= 100) {
+          progress = 100;
+          bar.style.width = '100%';
+          pctEl.textContent = '100%';
+          txtEl.textContent = 'SYSTEM READY';
+          clearInterval(splashInterval);
+          setTimeout(dismissSplash, 300);
+          return;
+        }
+        bar.style.width = `${progress}%`;
+        pctEl.textContent = `${progress}%`;
+        const stage = SPLASH_STAGES.find(s => progress <= s.pct);
+        if (stage) txtEl.textContent = stage.text;
+      }, 45);
+    }
+
+    function dismissSplash() {
+      clearInterval(splashInterval);
+      const splash = document.getElementById('splash-screen');
+      splash.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => splash.classList.add('hidden'), 600);
+    }
+
+    function replaySplash() {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      runSplash();
+    }
+
+    function loadApps() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            apps = parsed.map(item => {
+              const def = DEFAULT_APPS.find(d => d.id === item.id);
+              return {
+                ...item,
+                previewImage: (def && def.previewImage) || item.previewImage || ''
+              };
+            });
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to defaults if storage is unreadable
+      }
+      apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+      saveApps();
+    }
+
+    function saveApps() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+      } catch (e) {
+        showToast('Gagal menyimpan ke localStorage.', 'error');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'border-emerald-500/50 bg-[#0b1f1a] text-emerald-300',
+        error: 'border-scada-crimson/50 bg-[#210d12] text-red-300',
+        info: 'border-scada-gold/50 bg-[#1f1a0a] text-scada-gold'
+      };
+      const t = document.createElement('div');
+      t.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl ${colors[type] || colors.info}`;
+      t.textContent = message;
+      container.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function updateClockAndSchedule() {
+      const now = new Date();
+      const timeStr = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).format(now).replace(/\./g, ':');
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) clockEl.textContent = `${timeStr} WIB`;
+
+      const jktDay = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long' }).format(now).toLowerCase();
+      const pill = document.getElementById('today-schedule-pill');
+      if (pill && (jktDay === 'rabu' || jktDay === 'sabtu')) {
+        pill.innerHTML = `<i class="fa-solid fa-bell animate-scada-pulse mr-1.5"></i>HARI INI (${jktDay.toUpperCase()}): Jadwal Rutin Aktif`;
+      }
+    }
+
+    function updateNetworkStatus() {
+      const dot = document.getElementById('network-dot');
+      const text = document.getElementById('network-text');
+      const el = document.getElementById('network-status');
+      if (!dot || !text || !el) return;
+      if (navigator.onLine) {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-scada-pulse';
+        text.textContent = 'ONLINE';
+      } else {
+        el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-scada-crimson/15 border border-scada-crimson/40 text-scada-crimson';
+        dot.className = 'w-2 h-2 rounded-full bg-scada-crimson';
+        text.textContent = 'OFFLINE';
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderApps() {
+      const grid = document.getElementById('apps-grid');
+
+      grid.innerHTML = apps.map((app, index) => {
+        const accent = ACCENT_MAP[app.accent] || ACCENT_MAP.gold;
+        const delayMs = index * 70;
+        return `
+          <article data-app-id="${escapeHtml(app.id)}" class="scada-card glass-spotlight animate-card-stagger rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden" style="animation-delay:${delayMs}ms">
+            <div class="absolute top-0 left-0 right-0 h-1 ${accent.line}"></div>
+            <div class="space-y-4 relative z-10">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl ${accent.bg} border ${accent.border} flex items-center justify-center ${accent.text} text-xl shrink-0">
+                  <i class="fa-solid ${escapeHtml(app.icon || 'fa-cube')}"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 font-mono text-[10px] text-slate-300">
+                  0${index + 1} &bull; ${escapeHtml(app.category)}
+                </span>
+              </div>
+
+              <div>
+                <h4 class="font-display text-2xl font-bold text-white leading-snug">${escapeHtml(app.name)}</h4>
+                <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">${escapeHtml(app.description)}</p>
+              </div>
+            </div>
+
+            <div class="pt-5 mt-5 border-t border-white/10 flex items-center justify-end gap-2 relative z-10" onclick="event.stopPropagation()">
+              <a href="${escapeHtml(app.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition hover:brightness-110 ${accent.btn}">
+                <span>Buka Aplikasi</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      bindGlassSpotlights();
+      bindHoverPreviews();
+    }
+
+    function positionHoverPreview(e, popover) {
+      const pad = 16;
+      const rect = popover.getBoundingClientRect();
+      const w = rect.width || 284;
+      const h = rect.height || 228;
+      let left = e.clientX + 18;
+      let top = e.clientY - h / 2;
+
+      if (left + w > window.innerWidth - pad) {
+        left = e.clientX - w - 18;
+      }
+      if (top < pad) top = pad;
+      if (top + h > window.innerHeight - pad) top = window.innerHeight - h - pad;
+
+      popover.style.left = `${Math.round(left)}px`;
+      popover.style.top = `${Math.round(top)}px`;
+    }
+
+    function bindHoverPreviews() {
+      const popover = document.getElementById('app-hover-preview');
+      if (!popover) return;
+      const imgEl = document.getElementById('hover-preview-img');
+      const fallbackEl = document.getElementById('hover-preview-fallback');
+      const badgeEl = document.getElementById('hover-preview-badge');
+      const titleEl = document.getElementById('hover-preview-title');
+      const subEl = document.getElementById('hover-preview-sub');
+
+      if (imgEl && !imgEl.dataset.loadBound) {
+        imgEl.dataset.loadBound = '1';
+        imgEl.addEventListener('error', () => {
+          const currentApp = apps.find(a => a.id === activeHoverAppId) || DEFAULT_APPS[0];
+          if (fallbackEl && currentApp) {
+            fallbackEl.innerHTML = buildPreviewFallbackSvg(currentApp);
+            fallbackEl.classList.remove('hidden');
+          }
+          imgEl.classList.add('hidden');
+          if (badgeEl) badgeEl.textContent = 'MOCKUP';
+        });
+      }
+
+      document.querySelectorAll('#apps-grid article[data-app-id]').forEach(card => {
+        if (card.dataset.previewBound) return;
+        card.dataset.previewBound = '1';
+
+        const appId = card.getAttribute('data-app-id');
+        const app = apps.find(a => a.id === appId);
+        if (!app) return;
+
+        card.addEventListener('pointerenter', e => {
+          if (e.pointerType !== 'mouse') return;
+          activeHoverAppId = app.id;
+
+          const defaultApp = DEFAULT_APPS.find(d => d.id === app.id);
+          const previewSrc = (defaultApp && defaultApp.previewImage) || app.previewImage || '';
+
+          if (fallbackEl) {
+            fallbackEl.innerHTML = buildPreviewFallbackSvg(app);
+            fallbackEl.classList.add('hidden');
+          }
+          if (imgEl) {
+            imgEl.classList.remove('hidden');
+            imgEl.alt = `Preview ${app.name}`;
+            imgEl.src = encodeURI(previewSrc);
+          }
+          if (badgeEl) badgeEl.textContent = 'PREVIEW';
+          if (titleEl) titleEl.textContent = app.name;
+          if (subEl) subEl.textContent = app.url.replace(/^https?:\/\//, '');
+          popover.classList.add('is-visible');
+          positionHoverPreview(e, popover);
+        });
+
+        card.addEventListener('pointermove', e => {
+          if (e.pointerType !== 'mouse') return;
+          positionHoverPreview(e, popover);
+        });
+
+        card.addEventListener('pointerleave', () => {
+          activeHoverAppId = null;
+          popover.classList.remove('is-visible');
+        });
+      });
+    }
+
+    function bindGlassSpotlights() {
+      document.querySelectorAll('.glass-spotlight').forEach(card => {
+        if (card.dataset.spotlightBound) return;
+        card.dataset.spotlightBound = '1';
+        card.addEventListener('pointermove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          card.style.setProperty('--mx', `${x.toFixed(1)}%`);
+          card.style.setProperty('--my', `${y.toFixed(1)}%`);
+        });
+      });
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openEditAppModal(id) {
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      document.getElementById('form-app-id').value = app.id;
+      document.getElementById('form-app-name').value = app.name;
+      document.getElementById('form-app-url').value = app.url;
+      document.getElementById('form-app-desc').value = app.description;
+      document.getElementById('app-form-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('app-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('form-app-id').value;
+      const idx = apps.findIndex(a => a.id === id);
+      if (idx !== -1) {
+        apps[idx] = {
+          ...apps[idx],
+          name: document.getElementById('form-app-name').value.trim(),
+          url: document.getElementById('form-app-url').value.trim(),
+          description: document.getElementById('form-app-desc').value.trim()
+        };
+        saveApps();
+        renderApps();
+        closeModal('app-form-modal');
+        showToast('Tautan aplikasi diperbarui.', 'success');
+      }
+    });
+
+    function exportConfigJSON() {
+      const blob = new Blob([JSON.stringify({ portal: 'OoZ ENGINEERING · 3 Apps', apps }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ooz-3-apps-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh.', 'success');
+    }
+
+    document.getElementById('import-json-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.apps;
+          if (!Array.isArray(list) || list.length === 0) throw new Error('Invalid JSON');
+          apps = list;
+          saveApps();
+          renderApps();
+          closeModal('json-modal');
+          showToast('Berhasil mengimpor konfigurasi JSON.', 'success');
+        } catch {
+          showToast('File JSON tidak valid.', 'error');
+        }
+      };
+      r.readAsText(file);
+      e.target.value = '';
+    });
+
+    function resetDefaultApps() {
+      apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+      saveApps();
+      renderApps();
+      closeModal('json-modal');
+      showToast('3 tautan default dipulihkan.', 'info');
+    }
+
+    const btnToggleEdit = document.getElementById('btn-toggle-edit');
+    if (btnToggleEdit) {
+      btnToggleEdit.addEventListener('click', () => {
+        isEditMode = !isEditMode;
+        const editLabel = document.getElementById('edit-mode-label');
+        if (editLabel) editLabel.textContent = isEditMode ? 'Selesai Atur' : 'Atur Link';
+        renderApps();
+      });
+    }
+
+    const btnExportImport = document.getElementById('btn-export-import');
+    if (btnExportImport) {
+      btnExportImport.addEventListener('click', () => {
+        document.getElementById('json-modal').classList.remove('hidden');
+      });
+    }
+
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea') return;
+      if (e.key === 'Escape') {
+        ['app-form-modal', 'json-modal'].forEach(closeModal);
+      }
+    });
+
+    window.onload = () => {
+      loadApps();
+      renderApps();
+      initEcoSlider();
+      updateClockAndSchedule();
+      updateNetworkStatus();
+      setInterval(updateClockAndSchedule, 1000);
+      runSplash();
+    };
+  </script>
+</body>
+</html>
